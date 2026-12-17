@@ -67,3 +67,5 @@ See [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gate
 Run the build and tests. Use a Node web service with `npm ci && npm run build` followed by `npm start`. Set `HOST=0.0.0.0` only on a hosting service that requires it. Set PORT per host. Use HTTPS and keep the Supabase server secret in the host's protected configuration. The health endpoint is `/api/health`. Verify OTP delivery, subsequent password sign-in, the Google account return, admin access, a customer COD order and the Razorpay test flow before switching domains. The existing live store must continue serving until an approved cutover.
 
 [PROGRESS.md](PROGRESS.md) tracks completed work and the resume prompt.
+#   G h r i t v a  
+ 
