@@ -5,7 +5,7 @@ import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { Auth } from '../src/auth'
 import { Account, Checkout, summary } from '../src/orders'
-import { Product } from '../src/storefront'
+import { Product, Story } from '../src/storefront'
 import { supa, api } from '../src/client'
 vi.mock('../src/client', () => ({
   supa: {
@@ -25,8 +25,64 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   vi.clearAllMocks()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 const click = async (name) => userEvent.click(screen.getByRole('button', { name }))
+it('plays the story in the center, pauses on either side and keeps its position', async () => {
+  let center = 720
+  vi.stubGlobal('innerHeight', 800)
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.spyOn(HTMLVideoElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
+    height: 550,
+    top: center - 275,
+  }))
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  const { container, rerender } = render(<Story />)
+  const video = container.querySelector('video')
+  expect(video.getAttribute('src')).toBe('/videos/ghritva-story.mp4')
+  expect(video.playsInline && video.muted && video.loop).toBe(true)
+  expect(play).not.toHaveBeenCalled()
+  const scroll = async (nextCenter) => {
+    center = nextCenter
+    fireEvent.scroll(window)
+    await new Promise(requestAnimationFrame)
+  }
+  await scroll(400)
+  expect(play).toHaveBeenCalledTimes(1)
+  video.currentTime = 8
+  await scroll(310)
+  expect(pause).not.toHaveBeenCalled()
+  await scroll(230)
+  expect(pause).toHaveBeenCalledTimes(1)
+  await scroll(400)
+  expect(play).toHaveBeenCalledTimes(2)
+  expect(video.currentTime).toBe(8)
+  await scroll(600)
+  expect(pause).toHaveBeenCalledTimes(2)
+  await scroll(400)
+  expect(play).toHaveBeenCalledTimes(3)
+  rerender(<Story covered />)
+  expect(pause.mock.calls.length).toBeGreaterThan(2)
+  await scroll(400)
+  expect(play).toHaveBeenCalledTimes(3)
+})
+it('keeps manual playback available for reduced motion and lets the viewer enable audio', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  vi.spyOn(HTMLVideoElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    height: window.innerHeight,
+    top: 0,
+  })
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  const { container } = render(<Story />)
+  expect(play).not.toHaveBeenCalled()
+  await click('Play story video')
+  expect(play).toHaveBeenCalledOnce()
+  await click('Unmute story video')
+  expect(container.querySelector('video').muted).toBe(false)
+})
 it('signup resumes after tab close without storing secrets and accepts pasted OTP', async () => {
   const first = render(<Auth />)
   await click(/New to Ghritva/)

@@ -212,7 +212,7 @@ function App() {
       <main>
         <Hero />
         <Collection {...props} />
-        <Story />
+        <Story covered={!!views[name]} />
       </main>
       <Footer open={open} />
       <a

@@ -26,6 +26,7 @@ import {
   calculate,
 } from './catalog'
 import { WhatsApp, Quantity, Flourish, CraftIcon } from './ui'
+import { StoryVideo } from './StoryVideo'
 const sections = [
   ['Home', 'home'],
   ['Shop Ghee', 'shop'],
@@ -530,16 +531,12 @@ const faqs = [
     'Yes. Choose the pack and quantity, then select WhatsApp. Your order details will be ready to send to the dairy. You can also send your whole bag.',
   ],
 ]
-export function Story() {
+export function Story({ covered }) {
   return (
     <>
       <section id="story" className="story">
         <div className="wrap">
-          <img
-            loading="lazy"
-            src={imageUrl('story')}
-            alt="A traditional wooden Bilona churn and earthen pot"
-          />
+          <StoryVideo covered={covered} />
           <div>
             <div className="eyebrow">Our story</div>
             <h2>

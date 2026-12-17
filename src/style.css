@@ -607,13 +607,49 @@ h3 button {
   align-items: center;
 }
 .story > .wrap {
-  padding: 6vw 0;
+  padding: clamp(40px, min(5vw, 8svh), 86px) 0;
+  max-width: 1010px;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 120px);
 }
-.story img {
+.story-film {
+  position: relative;
+  width: min(100%, 372px, max(245px, 43svh));
+  aspect-ratio: 9 / 16;
+  justify-self: end;
+  overflow: hidden;
   border-radius: 16px;
+  background: #163826;
+  box-shadow: 0 16px 40px #081c1633;
+}
+.story-film video {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  cursor: pointer;
+}
+.story-film button {
+  position: absolute;
+  bottom: 12px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid #ffffff40;
+  background: #081d15a6;
+  backdrop-filter: blur(9px);
+}
+.story-film button:hover {
+  background: #081d15e0;
+}
+.film-play {
+  left: 12px;
+}
+.film-audio {
+  right: 12px;
 }
 .story p {
   color: #f4efd9db;
@@ -1256,9 +1292,6 @@ label input {
   .story > .wrap {
     gap: 5vw;
   }
-  .story img {
-    min-height: 380px;
-  }
   .faq {
     grid-template-columns: 1fr;
     gap: 25px;
@@ -1451,11 +1484,8 @@ label input {
   .story > .wrap {
     padding: 40px 0;
   }
-  .story img {
-    min-height: 0;
-    height: 62vw;
-    object-position: center;
-    margin-bottom: 34px;
+  .story-film {
+    margin: 0 auto 34px;
   }
   .foot-cols {
     padding: 35px 0;
