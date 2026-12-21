@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, waitFor, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Auth } from '../src/auth'
 import { Account, Checkout, summary } from '../src/orders'
-import { Product, Story } from '../src/storefront'
+import { Collection, Header, Hero, Product, Story } from '../src/storefront'
 import { supa, api } from '../src/client'
 vi.mock('../src/client', () => ({
   supa: {
@@ -29,6 +29,26 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 const click = async (name) => userEvent.click(screen.getByRole('button', { name }))
+it('keeps the shipping message, account and bag controls in sync with the store', async () => {
+  const open = vi.fn()
+  const { rerender } = render(<Header count={0} fee={0} open={open} />)
+  expect(screen.getByText('Free shipping across India')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Shopping bag, 0 items' }).textContent).toBe('')
+  await click('Search products')
+  expect(open).toHaveBeenLastCalledWith('search')
+  rerender(<Header count={1} user={{}} fee={60} open={open} />)
+  expect(screen.getByText(/Free shipping above/).textContent).toContain('₹999')
+  await click('My account')
+  expect(open).toHaveBeenLastCalledWith('account')
+  await click('Shopping bag, 1 item')
+  expect(open).toHaveBeenLastCalledWith('bag')
+})
+it('links the hero to the collection and story and presents four benefits', () => {
+  render(<Hero />)
+  expect(screen.getByRole('link', { name: 'Shop Ghee' }).hash).toBe('#shop')
+  expect(screen.getByRole('link', { name: 'Our Story' }).hash).toBe('#story')
+  expect(screen.getAllByRole('listitem')).toHaveLength(4)
+})
 it('plays the story in the center, pauses on either side and keeps its position', async () => {
   let center = 720
   vi.stubGlobal('innerHeight', 800)
@@ -119,6 +139,35 @@ it('subsequent logins use password without sending an OTP', async () => {
   await click('Sign in')
   expect(supa.auth.signInWithPassword).toHaveBeenCalledOnce()
   expect(supa.auth.verifyOtp).not.toHaveBeenCalled()
+})
+it('opens the selected pack from the collection and adds the same jar to the bag', async () => {
+  const open = vi.fn()
+  const add = vi.fn()
+  render(<Collection open={open} add={add} />)
+  const buffalo = within(screen.getAllByRole('article')[1])
+  await userEvent.click(buffalo.getByRole('button', { name: '1 L' }))
+  expect(buffalo.getByText('₹990')).toBeTruthy()
+  expect(buffalo.getByRole('img').getAttribute('src')).toBe('/images/buffalo1000.webp')
+  expect(buffalo.getByRole('link').href).toContain('B0HJQWCNL3')
+  await click('View Desi Buffalo Ghee')
+  expect(open).toHaveBeenCalledWith('product', 'buffalo1000')
+  await userEvent.click(buffalo.getByRole('button', { name: 'Add to bag' }))
+  expect(add).toHaveBeenCalledWith('buffalo1000', 1)
+})
+it('shows the correct back label, resets on size changes and skips duplicate mini photos', async () => {
+  render(<Product sku="cow500" />)
+  const currentPhoto = () => screen.getByRole('img').getAttribute('src')
+  await click('Next photo')
+  expect(currentPhoto()).toBe('/images/cow500Info.webp')
+  await click('1 L')
+  expect(currentPhoto()).toBe('/images/cow1000.webp')
+  await click(/Photo 2,/)
+  expect(currentPhoto()).toBe('/images/cow1000Info.webp')
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Enlarge photo' }), { key: 'ArrowLeft' })
+  expect(currentPhoto()).toBe('/images/cow1000.webp')
+  await click('130 ml')
+  expect(currentPhoto()).toBe('/images/cow130.webp')
+  expect(screen.queryByRole('button', { name: 'Next photo' })).toBeNull()
 })
 it('pack changes update WhatsApp, Amazon and the bag', async () => {
   const add = vi.fn()

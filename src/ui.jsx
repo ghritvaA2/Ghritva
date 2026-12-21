@@ -33,11 +33,12 @@ export function Overlay({ children, close, label, kind = '' }) {
   const ref = useRef()
   useEffect(() => {
     const el = ref.current
+    const previousOverflow = document.body.style.overflow
     el.showModal()
     document.body.style.overflow = 'hidden'
     return () => {
       el.close()
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
     }
   }, [])
   return (
@@ -46,6 +47,7 @@ export function Overlay({ children, close, label, kind = '' }) {
       aria-label={label}
       className={'overlay ' + kind}
       onCancel={(e) => {
+        e.stopPropagation()
         e.preventDefault()
         close()
       }}

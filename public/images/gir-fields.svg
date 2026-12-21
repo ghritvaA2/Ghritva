@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop offset=".72" stop-color="white"/>
+      <stop offset=".98" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edge"><path fill="url(#fade)" d="M0 0H600V420H0z"/></mask>
+    <g id="tree">
+      <path d="M-6 0Q0-9-3-35L-22-55-39-64-19-58-9-47-14-70-4-43 0-37 4-52 2-73 8-57 23-75 13-57 35-65 9-51 4-31 16-44 38-49 19-42 3-24Q2-5 8 0Z"/>
+      <path opacity=".75" d="M-62-56q-12-10 2-13-7-10 10-9 0-10 12-7 1-10 17-9 4-10 17-6 15-10 29 3 17-4 18 6 14-1 13 8 17 2 11 12 12 9-3 13-6 7-19 1-9 7-20-1-14 6-17-5-16 7-22-2-7 11-16 6-6 12-20 7-11 6-12-4Z"/>
+      <path opacity=".54" d="M-67-51q-9-3-3-10l18 2q5-9 12-4 18-11 25 4-4 8-11 7-5 11-20 4-11 6-21-3m84-7q-6-9 5-13 7-10 24-5 9-4 15 7 13 1 6 9 9 12-8 11-7 9-14 0-11 9-17-3Z"/>
+    </g>
+    <g id="grove">
+      <use href="#tree" transform="translate(0 2) scale(.25)"/>
+      <use href="#tree" transform="translate(18) scale(.4)"/>
+      <use href="#tree" transform="translate(39 2) scale(.3)"/>
+    </g>
+    <path id="bird" d="M-15-5Q-4-5 0 1 4-7 15-8 4-4 0 6-5-2-15-5Z"/>
+  </defs>
+  <g mask="url(#edge)">
+    <circle cx="133" cy="150" r="39" opacity=".22"/>
+    <circle cx="133" cy="150" r="46" opacity=".31" fill="none"/>
+    <g opacity=".65">
+      <use href="#bird" transform="translate(57 106) scale(.8)"/>
+      <use href="#bird" transform="translate(84 79) scale(.68)"/>
+      <use href="#bird" transform="translate(107 93) scale(.47)"/>
+    </g>
+    <path opacity=".1" d="M0 194Q35 180 80 193T152 190L197 171 300 225 366 201 442 194Q490 150 516 164T600 139V298H0Z"/>
+    <path opacity=".14" d="M0 185Q70 175 121 212L178 207 263 253 415 199Q477 186 502 199T600 188V291H0Z"/>
+    <path opacity=".16" d="M0 242Q91 243 150 219L266 256 414 234Q528 231 600 193V295H0Z"/>
+    <g opacity=".42">
+      <use href="#grove" transform="translate(462 240) scale(.6)"/>
+      <use href="#grove" transform="translate(566 232) scale(.96)"/>
+      <use href="#grove" transform="translate(108 255) scale(.7)"/>
+      <path d="M493 223l18-16h29l17 16h-7v17h-57Zm4 1v15h8v-11h8v11h7v-15l-11-10Zm32 2v6h5v-6Zm11 0v6h5v-6Z" fill-rule="evenodd"/>
+    </g>
+    <use href="#tree" transform="translate(24 274) scale(1.11)" opacity=".46"/>
+    <use href="#grove" transform="translate(68 273) scale(.9)" opacity=".6"/>
+    <path opacity=".25" d="M0 268Q89 253 200 278L389 262Q481 221 600 237V328Q449 280 331 316T0 354Z"/>
+    <path opacity=".22" d="M0 297Q118 246 251 258L397 271Q534 274 600 249V342Q461 304 319 336T0 389Z"/>
+    <g fill="none" stroke="black" opacity=".46">
+      <path stroke-width="2" d="M0 272Q87 247 218 283M0 285Q120 249 232 263M415 257Q517 223 600 239M419 271Q512 277 600 248"/>
+      <path d="M0 309Q111 265 190 270M0 319Q121 269 194 272M0 333Q120 276 175 276M0 350Q117 286 184 278M8 361Q127 287 190 279M27 376Q127 299 189 281M66 380Q151 293 210 280M107 382Q166 297 204 285M155 377L215 293"/>
+      <path d="M600 258Q535 271 488 273M600 265Q524 271 460 277M600 276Q509 274 443 281M600 293Q488 277 435 283M600 310Q510 281 433 286M600 327Q498 281 417 290M600 353Q496 290 426 294M585 366Q514 302 419 296M553 384Q502 312 415 298M506 380Q467 318 414 302"/>
+    </g>
+    <use href="#grove" transform="translate(562 337) scale(1.8)" opacity=".55"/>
+    <path opacity=".25" d="M0 302Q39 317 74 356T192 401H0ZM600 312Q511 333 446 399H600Z"/>
+  </g>
+</svg>

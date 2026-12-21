@@ -16,7 +16,15 @@ import {
 import { config } from '../server/config.js'
 import { fromVault, withPayments } from '../server/vault.js'
 import { ordersCsv } from '../src/reports.js'
-import { bySku, calculate, variants, orderMessage } from '../src/catalog.js'
+import {
+  bySku,
+  calculate,
+  variants,
+  orderMessage,
+  photosFor,
+  imageUrl,
+  thumbnailUrl,
+} from '../src/catalog.js'
 const cfg = config({
   RAZORPAY_KEY_ID: 'rzp_test_example',
   RAZORPAY_KEY_SECRET: 'unit-test-only',
@@ -58,7 +66,15 @@ const sign = (str, key = cfg.payment.secret) => createHmac('sha256', key).update
 test('catalog includes eight packs with local photos and distinct Amazon destinations', () => {
   assert.equal(variants.length, 8)
   assert.equal(new Set(variants.map((v) => v.asin)).size, 8)
-  for (const v of variants) assert.ok(existsSync('public/images/' + v.sku + '.webp'))
+  for (const { sku } of variants) {
+    const photos = photosFor(sku)
+    assert.equal(photos[0].key, sku)
+    assert.equal(new Set(photos.map((photo) => photo.key)).size, photos.length)
+    for (const { key } of photos) {
+      assert.ok(existsSync('public' + imageUrl(key)), key)
+      assert.ok(existsSync('public' + thumbnailUrl(key)), key + ' thumbnail')
+    }
+  }
   assert.equal(bySku.combo.price, 2449)
   assert.equal(bySku.cow2000.price, 3800)
   assert.match(orderMessage(cart.items), /2 × A2 Gir Cow Ghee \(130 ml\) · ₹536/)

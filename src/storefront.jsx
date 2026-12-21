@@ -6,6 +6,7 @@ import {
   UserRound,
   ShoppingBag,
   ArrowRight,
+  Play,
   Truck,
   Phone,
   Plus,
@@ -20,6 +21,7 @@ import {
   variants,
   money,
   imageUrl,
+  thumbnailUrl,
   contact,
   whatsapp,
   orderMessage,
@@ -27,6 +29,7 @@ import {
 } from './catalog'
 import { WhatsApp, Quantity, Flourish, CraftIcon } from './ui'
 import { StoryVideo } from './StoryVideo'
+import { ProductGallery } from './ProductGallery'
 const sections = [
   ['Home', 'home'],
   ['Shop Ghee', 'shop'],
@@ -38,6 +41,10 @@ export function Header({ open, count, user, go, fee }) {
   const [menu, setMenu] = useState(false)
   const [section, setSection] = useState('home')
   useEffect(() => {
+    // A direct collection link can load before React mounts the section.
+    if (location.hash && !window.scrollY) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    }
     const view = () => {
       const bottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3
@@ -61,18 +68,20 @@ export function Header({ open, count, user, go, fee }) {
   return (
     <>
       <div className="announcement">
-        <Truck size={18} />
+        <Truck size={17} />
         <span>
           {fee > 0 ? (
             <>
-              Free shipping on orders above <b>₹999</b>
+              Free shipping above <b>₹999</b>
             </>
           ) : (
             'Free shipping across India'
           )}
         </span>
-        <span className="star">✦</span>
-        <span>Cash on Delivery available</span>
+        <span className="star" aria-hidden="true">
+          ✦
+        </span>
+        <span>Cash on Delivery</span>
       </div>
       <header onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
         <div className="nav wrap">
@@ -82,7 +91,7 @@ export function Header({ open, count, user, go, fee }) {
           <a className="brand" href="#home" aria-label="Ghritva home">
             <img src={imageUrl('brand')} alt="Ghritva" />
           </a>
-          <nav>
+          <nav aria-label="Main">
             {sections.map(([name, id]) =>
               id === 'shop' ? (
                 <div
@@ -110,7 +119,7 @@ export function Header({ open, count, user, go, fee }) {
                             open('product', p.main)
                           }}
                         >
-                          <img src={imageUrl(p.main)} alt="" />
+                          <img src={thumbnailUrl(p.main)} alt="" />
                           {p.name}
                         </button>
                       ))}
@@ -149,11 +158,11 @@ export function Header({ open, count, user, go, fee }) {
             </button>
             <button
               className="icon bag"
-              aria-label={'Shopping bag, ' + count + ' items'}
+              aria-label={'Shopping bag, ' + count + (count === 1 ? ' item' : ' items')}
               onClick={() => open('bag')}
             >
               <ShoppingBag />
-              <span>{count}</span>
+              {count > 0 && <span>{count}</span>}
             </button>
           </div>
         </div>
@@ -180,68 +189,94 @@ export function MobileNav({ go, open }) {
 export function Hero() {
   return (
     <>
-      <section className="hero">
-        <img
-          className="landscape"
-          src={imageUrl('gir')}
-          alt="Ghritva A2 Cow Ghee with a spoon of golden ghee overlooking a pasture"
-          fetchPriority="high"
-        />
+      <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-inner">
           <div className="intro">
-            <div className="eyebrow">
-              <Flourish />
-              From the heart of Gir
-            </div>
-            <h1>
+            <div className="eyebrow">From the heart of Gir</div>
+            <h1 id="hero-title">
               Pure Ghee.
               <br />
               <em>Timeless Taste.</em>
             </h1>
-            <p>
-              Traditional Bilona ghee, hand-churned from curd and slow-cooked in the heart of
-              Gujarat.
-            </p>
+            <p>Traditional Bilona ghee, hand-churned from curd and slow-cooked in Gujarat.</p>
             <div className="hero-actions">
               <a href="#shop" className="btn">
                 Shop Ghee <ArrowRight size={20} />
               </a>
-              <a className="story-link" href="#story">
-                Our Story <ArrowUpRight size={18} />
+              <a className="hero-story" href="#story">
+                <span>
+                  <Play size={13} fill="currentColor" />
+                </span>
+                Our Story
               </a>
             </div>
           </div>
         </div>
+        <div className="hero-photo">
+          <img
+            className="landscape"
+            src={imageUrl('gir')}
+            alt="Ghritva A2 Cow Ghee with a spoon of golden ghee overlooking a pasture"
+            fetchPriority="high"
+            width="1962"
+            height="801"
+          />
+        </div>
       </section>
       <div className="ribbon">
-        <div className="wrap assurances">
+        <ul className="wrap assurances" aria-label="What makes our ghee special">
           {[
-            ['Traditional Bilona', 'Curd-churned by hand'],
+            ['Traditional Bilona', 'Curd churned by hand'],
             ['100% Natural', 'No additives or preservatives'],
             ['Rich Aroma', 'Slow-cooked for flavour'],
-            ['Lab Tested', 'NABL lab tested'],
+            ['Quality Checked', 'NABL lab tested'],
           ].map(([name, detail], i) => (
-            <div key={name}>
-              <CraftIcon type={i} />
+            <li key={name}>
+              <span className="craft-mark">
+                <CraftIcon type={i} />
+              </span>
               <div>
                 <strong>{name}</strong>
                 <small>{detail}</small>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </>
   )
 }
 export function Sizes({ p, sku, select }) {
+  if (p.id === 'pair') {
+    return (
+      <div className="duo-size">
+        <span>1 L Cow</span> <Plus size={15} /> <span>500 ml Buffalo</span>
+      </div>
+    )
+  }
   return (
-    <div className="sizes">
+    <div className="sizes" role="group" aria-label={p.name + ' pack size'}>
       {p.variants.map(([id]) => (
         <button key={id} aria-pressed={sku === id} onClick={() => select(id)}>
           {bySku[id].size}
         </button>
       ))}
+    </div>
+  )
+}
+function TastingNote({ product }) {
+  return (
+    <div className="sub">
+      <Flourish />
+      {product.tag}
+    </div>
+  )
+}
+function Price({ value }) {
+  return (
+    <div className="product-price" aria-live="polite">
+      <strong className="price">{money(value)}</strong>
+      <small>Incl. of all taxes</small>
     </div>
   )
 }
@@ -251,25 +286,25 @@ function Card({ p, open, add }) {
   return (
     <article className={'card ' + p.id}>
       <button
-        className="card-image"
+        className="card-image pasture"
         onClick={() => open('product', sku)}
         aria-label={'View ' + p.name}
       >
-        <img src={imageUrl(sku)} loading="lazy" alt={v.title} />
+        <img key={sku} src={imageUrl(sku)} loading="lazy" alt={v.title} />
         <span>
           <ArrowUpRight />
         </span>
       </button>
       <div className="card-text">
-        <div className="sub">{p.tag}</div>
+        <TastingNote product={p} />
         <h3>
           <button onClick={() => open('product', sku)}>{p.name}</button>
         </h3>
         <Sizes {...{ p, sku, select }} />
         <div className="row">
-          <strong className="price">{money(v.price)}</strong>
-          <button className="btn small" onClick={() => add(sku, 1)}>
-            Add to bag <Plus size={17} />
+          <Price value={v.price} />
+          <button className="btn" onClick={() => add(sku, 1)}>
+            <ShoppingBag size={18} /> Add to bag
           </button>
         </div>
         <a href={v.amazon} className="alt-buy" target="_blank" rel="noreferrer">
@@ -284,7 +319,9 @@ export function Collection(props) {
     <section id="shop" className="wrap block">
       <div className="section-head">
         <div className="eyebrow">The collection</div>
-        <h2>Our Bilona Ghee</h2>
+        <h2>
+          Our Bilona <em>Ghee</em>
+        </h2>
       </div>
       <div className="cards">
         {products.map((p) => (
@@ -296,54 +333,23 @@ export function Collection(props) {
 }
 export function Product({ sku: start, add }) {
   const [sku, change] = useState(start),
-    [qty, setQty] = useState(1),
-    [pic, show] = useState(start)
+    [qty, setQty] = useState(1)
   const v = bySku[sku],
     p = products.find((p) => p.id === v.id)
-  const images = [
-    sku,
-    ...(v.ml === 130 ? [v.id + 'Mini'] : []),
-    ...p.images.filter((id) => !id.endsWith('Info') || v.ml === 500),
-  ]
   return (
-    <div className="product">
-      <div className="gallery">
-        <img
-          className="main-pic"
-          src={imageUrl(pic)}
-          alt={pic === sku ? v.title : 'Ghritva product information'}
-        />
-        <div className="thumbnails">
-          {images.map((id, i) => (
-            <button
-              key={id}
-              aria-label={'Photo ' + (i + 1)}
-              aria-pressed={pic === id}
-              onClick={() => show(id)}
-            >
-              <img src={imageUrl(id)} alt="" />
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className={'product ' + p.id}>
+      <TastingNote product={p} />
+      <ProductGallery key={sku} sku={sku} />
       <div className="product-info">
-        <div className="eyebrow">{p.tag}</div>
         <h2>{p.name}</h2>
+        <Price value={v.price} />
         <p>{p.desc}</p>
-        <strong className="price">{money(v.price)}</strong> <small>Incl. of all taxes</small>
-        <h4>Choose your pack</h4>
-        <Sizes
-          p={p}
-          sku={sku}
-          select={(id) => {
-            change(id)
-            show(id)
-          }}
-        />
+        <h4>{p.id === 'pair' ? 'In this duo' : 'Choose your pack'}</h4>
+        <Sizes p={p} sku={sku} select={change} />
         <div className="row buying">
           <Quantity value={qty} change={setQty} />
           <button className="btn" onClick={() => add(sku, qty)}>
-            Add to bag · {money(v.price * qty)}
+            <ShoppingBag size={17} /> Add to bag · {money(v.price * qty)}
           </button>
         </div>
         <div className="row other">
@@ -426,7 +432,7 @@ export function SearchPanel({ open }) {
       {!found.length && <p>No matches. Try another name or size.</p>}
       {found.map((v) => (
         <button key={v.sku} className="search-result" onClick={() => open('product', v.sku)}>
-          <img src={imageUrl(v.sku)} alt="" />
+          <img src={thumbnailUrl(v.sku)} alt="" />
           <span>
             {v.name}
             <small>
@@ -464,7 +470,7 @@ export function Bag({ items, update, go, checkout, fee }) {
             const v = bySku[sku]
             return (
               <div key={sku} className="item">
-                <img src={imageUrl(sku)} alt="" />
+                <img src={thumbnailUrl(sku)} alt="" />
                 <div>
                   <b>{v.name}</b>
                   <small>{v.size}</small>

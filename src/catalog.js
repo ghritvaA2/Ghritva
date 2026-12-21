@@ -16,7 +16,6 @@ export const products = [
     source: 'Gir cow milk',
     desc: 'Golden, grainy ghee with a warm, nutty aroma. Spoon it over hot dal, fold it into khichdi or brush it onto a fresh roti.',
     main: 'cow500',
-    images: ['cowMaking', 'cowUsing', 'cowInfo', 'cowPack', 'cowTaste'],
     variants: [
       [
         'cow130',
@@ -59,7 +58,6 @@ export const products = [
     source: 'Buffalo milk',
     main: 'buffalo500',
     desc: 'Pale in colour with a smooth, creamy finish. A rich choice for flaky parathas, slow-roasted halwa and homemade mithai.',
-    images: ['buffaloUsing', 'buffaloInfo', 'buffaloMaking'],
     variants: [
       [
         'buffalo130',
@@ -94,7 +92,6 @@ export const products = [
     source: 'Cow milk and buffalo milk in separate jars',
     main: 'combo',
     desc: 'One litre of A2 Gir Cow Ghee and 500 ml of Desi Buffalo Ghee. Keep both on hand for everyday cooking and festive recipes.',
-    images: ['cow1000', 'buffalo500'],
     variants: [
       [
         'combo',
@@ -108,6 +105,7 @@ export const products = [
   },
 ]
 export const imageUrl = (key) => '/images/' + key + '.webp'
+export const thumbnailUrl = (key) => imageUrl('thumbs/' + key)
 export const variants = products.flatMap((p) =>
   p.variants.map(([sku, ml, price, asin, weight, title]) => ({
     sku,
@@ -126,6 +124,36 @@ export const variants = products.flatMap((p) =>
   })),
 )
 export const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]))
+
+// The educational artwork also shows the printed pack size.
+export function photosFor(sku) {
+  const { name, size, id, ml } = bySku[sku]
+  const front = { key: sku, alt: name + ', ' + size }
+  if (ml === 130) return [front]
+  if (sku === 'combo') {
+    return [
+      front,
+      { key: 'cow1000', alt: 'A2 Gir Cow Ghee, 1 L' },
+      { key: 'buffalo500', alt: 'Desi Buffalo Ghee, 500 ml' },
+      { key: 'cow1000Info', alt: 'Cow ghee back label' },
+      { key: 'buffaloInfo', alt: 'Buffalo ghee back label' },
+    ]
+  }
+  const jar = sku === 'cow2000' ? 'cow1000' : sku
+  const cow = id === 'cow'
+  return [
+    front,
+    { key: cow ? jar + 'Info' : 'buffaloInfo', alt: name + ' back label and nutrition facts' },
+    { key: jar + 'Making', alt: 'How we make ' + name + ' using the Bilona method' },
+    { key: jar + 'Compare', alt: name + ' comparison' },
+    ...(cow
+      ? [
+          { key: jar + 'Report', alt: 'Cow ghee lab report' },
+          { key: jar + 'Taste', alt: 'Cow ghee with traditional sweets' },
+        ]
+      : [{ key: jar + 'Pack', alt: 'Buffalo ghee product information' }]),
+  ]
+}
 export const shippingThreshold = 999
 export const calculate = (items, shippingFee = 0) => {
   const subtotal = items.reduce((sum, { sku, qty }) => sum + bySku[sku].price * qty, 0)
